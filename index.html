@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vernam Cipher: the one-time pad</title>
+<meta name="description" content="Information Security course project on the Vernam cipher (one-time pad): process, live demo, limitations and Python code.">
+<link rel="stylesheet" href="style.css?v=4.0"></head><body>
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
+<canvas style="position:fixed;inset:0;pointer-events:none" id="light-trail" aria-hidden="true"></canvas>
+<div id="ripples" aria-hidden="true"></div>
+<nav><div class="wrap"><a class="brand" href="#home"><i>V</i> Vernam</a><div id="links"><a href="#overview">Overview</a><a href="#process">Process</a><a href="#security">Security</a><a href="#limitations">Limitations</a><a href="#code-section">Code</a><a href="#team">Team</a></div><a class="primary" href="#try">Encrypt message</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu">☰</button></div></nav>
+<header id="home"><div class="wrap"><div class="hero"><div class="intro"><small>Information security</small><h1>Vernam <em>Cipher</em></h1>
+<p class="sub">See how a one-time pad transforms your message, one bit at a time.</p>
+<div class="actions"><a class="primary" href="#visual">Explore cipher</a><a href="#process">How it works</a></div></div>
+<div class="art" aria-hidden="true"><div class="orbit"></div><div class="orbit second"></div><div class="float"><div class="lock"><div class="bow"></div><div class="face"><span class="reflection"></span><i></i></div></div></div>
+<b class="chip one">01001000</b><b class="chip two">⊕</b><b class="chip three">10110101</b><i class="star">✦</i><i class="star last">✦</i></div></div>
+<div class="tapebox" id="visual"><div class="top"><h2><span class="bits-icon" aria-hidden="true"></span>Bit visualizer</h2></div>
+<div class="controls">
+  <label for="tapeIn">Message</label>
+  <div class="short-input">
+    <input id="tapeIn" maxlength="8" value="Hello" placeholder="Up to 8 characters" autocomplete="off" aria-describedby="count" spellcheck="false">
+    <span id="count"></span>
+  </div>
+  <button class="alt" id="newKey" type="button"><span aria-hidden="true">⟳</span> New random key</button>
+</div>
+<div id="tape" aria-live="polite"></div><p class="hint">Filled dots represent 1, empty dots represent 0. XOR gives 1 when the two bits differ.</p><p class="hex" id="tapeHex"></p></div></div></header><section id="overview"><div class="wrap narrow">
+<h2>Overview</h2>
+<p>The Vernam cipher is a symmetric cipher that combines a message with a secret key using XOR. Gilbert Vernam devised it in 1917 for teleprinter messages. Joseph Mauborgne later pointed out that a truly random key used only once makes it unbreakable, and Claude Shannon proved this in 1949 as <em>perfect secrecy</em>: the ciphertext reveals nothing about the message, even to an attacker with unlimited computing power.</p>
+<dl><dt>Plaintext (P)</dt><dd>The original readable message.</dd><dt>Key (K)</dt><dd>A secret random bit string, as long as the message.</dd><dt>Ciphertext (C)</dt><dd>The scrambled message that is sent.</dd><dt>XOR</dt><dd>Equal bits give 0, different bits give 1.</dd></dl>
+<h3>Timeline</h3>
+<ol class="steps"><li><b>1917</b>Gilbert Vernam devises an XOR-based cipher for teleprinter messages.</li><li><b>1919</b>Vernam's secret signaling system is patented.</li><li><b>Later</b>Joseph Mauborgne shows that a random, non-repeating key makes it unbreakable.</li><li><b>1949</b>Claude Shannon proves perfect secrecy.</li></ol>
+</div></section>
+
+<section id="process"><div class="wrap">
+<h2>How the process works</h2>
+<p class="narrow">A sender and a receiver communicate over a channel an attacker can listen to. Only the ciphertext travels over it. The key is shared beforehand through a secure route.</p>
+<div class="flow"><b>Sender<br>C = P ⊕ K</b><span>Ciphertext</span><b>Receiver<br>P = C ⊕ K</b></div><ol class="steps">
+<li><b>Generate the key</b>A truly random key is created, at least as long as the whole message. Real systems use physical randomness, not a simple formula.</li>
+<li><b>Share the key securely</b>Sender and receiver each get an identical copy beforehand, for example from a trusted courier. The key never travels with the message.</li>
+<li><b>Convert to bits</b>The message becomes numbers and then bits. The letter H is 72 in ASCII, which is 01001000.</li>
+<li><b>Encrypt</b>Each message bit is XORed with the matching key bit.</li>
+<li><b>Send the ciphertext</b>Only the ciphertext crosses the open channel.</li>
+<li><b>Decrypt</b>The receiver XORs the ciphertext with the same key. Because K XOR K = 0, the original message returns.</li>
+<li><b>Destroy the key</b>The used key is destroyed so it can never be used again.</li></ol>
+</div></section>
+
+<section id="try"><div class="wrap">
+<h2>Cipher lab</h2>
+<p class="narrow">Encrypt a message to fill in both decryption fields, or enter your own ciphertext and key. Everything runs in your browser.</p>
+<div class="cols">
+  <div class="tool">
+    <h3><span class="lock-icon" aria-hidden="true"></span>Encrypt</h3>
+    <div class="entry">
+      <label for="encIn">Message</label>
+      <textarea id="encIn" rows="3" maxlength="12000" placeholder="Type your message">Information Security</textarea>
+    </div>
+    <button id="encBtn" type="button">Encrypt</button>
+    <div class="result">
+      <label for="encC">Ciphertext (hex)</label>
+      <input type="text" id="encC" readonly placeholder="Encrypted message">
+      <label for="encK">Key (hex)</label>
+      <input type="text" id="encK" readonly placeholder="Generated key">
+      <p class="hint" id="encMsg" data-base="hint" role="status"></p>
+    </div>
+  </div>
+  <div class="tool decrypt">
+    <h3><span class="lock-icon" aria-hidden="true"></span>Decrypt</h3>
+    <div class="entry">
+      <label for="decC">Ciphertext (hex)</label>
+      <input type="text" id="decC" placeholder="Paste ciphertext" autocomplete="off" spellcheck="false" autocapitalize="off">
+      <label for="decK">Key (hex)</label>
+      <input type="text" id="decK" placeholder="Paste key" autocomplete="off" spellcheck="false" autocapitalize="off">
+    </div>
+    <button id="decBtn" type="button">Decrypt</button>
+    <div class="result">
+      <label for="decOut">Decrypted message</label>
+      <output class="out" id="decOut" data-base="out" role="status" for="decC decK"></output>
+    </div>
+  </div>
+</div>
+</div></section>
+
+<section id="security"><div class="wrap narrow">
+<h2>Why it is perfectly secret</h2>
+<p>For every ciphertext and every possible plaintext of the same length, exactly one key links them. Take the ciphertext byte <span class="hex">11111101</span>. Each candidate letter below is possible, with a different key, and all keys are equally likely. The attacker cannot tell which letter is right, and trying every key does not help.</p>
+<table><thead><tr><th>If the plaintext were</th><th>its bits</th><th>the key would be</th></tr></thead><tbody id="cand"></tbody></table>
+<p>This holds only when all four conditions are met:</p>
+<dl><dt>Truly random</dt><dd>Each key bit is unpredictable and independent.</dd><dt>Long enough</dt><dd>The key is at least as long as the message.</dd><dt>Used once</dt><dd>A key is never applied to a second message.</dd><dt>Kept secret</dt><dd>Only the sender and receiver know it.</dd></dl>
+</div></section>
+
+<section id="limitations"><div class="wrap narrow">
+<h2>Practical limitations</h2><h3>Key handling checklist</h3><div class="check"><label><input type="checkbox"> Generate a fresh key for each message.</label><label><input type="checkbox"> Share the key through a secure channel.</label><label><input type="checkbox"> Retire the key after use.</label><progress value="0" max="3"></progress></div><h3>Key distribution and length</h3><p>The key must be as long as all data ever sent and delivered securely beforehand. If a safe way existed to send such a key, the message could be sent that way, so one-time pads are rarely used for everyday traffic.</p>
+<h3>Authentication</h3><p>A one-time pad protects confidentiality. It requires separate authentication to verify the sender and message integrity.</p><h3>Weak randomness</h3><p>A predictable key generator destroys the guarantee. Our program uses Python's <span class="hex">secrets</span> module, which is very strong in practice but is not the physical randomness of an ideal pad.</p>
+<h3>Compared with modern stream ciphers</h3>
+<table><thead><tr><th></th><th>One-time pad</th><th>Modern stream cipher</th></tr></thead><tbody><tr><td>Key length</td><td>Same as message</td><td>Short, such as 256 bits</td></tr><tr><td>Key source</td><td>Truly random, one use</td><td>Expanded by an algorithm</td></tr><tr><td>Security</td><td>Perfect</td><td>Computational</td></tr><tr><td>Practicality</td><td>Poor for large data</td><td>Excellent</td></tr></tbody></table>
+</div></section>
+
+<section id="code-section" class="dark"><div class="wrap">
+<h2>Python implementation</h2>
+<p class="narrow">The complete program with a menu to encrypt and decrypt, and a letter-based version. Run it with <span class="hex">python vernam_cipher.py</span>.</p>
+<div class="bar"><a href="files/vernam_cipher.py" download>Download vernam_cipher.py</a><button id="copyBtn" type="button">Copy code</button></div>
+<pre tabindex="0"><code id="code">&quot;&quot;&quot;
+Vernam Cipher (One-Time Pad) - Information Security Course Project
+
+The Vernam cipher XORs each plaintext bit with a key bit.
+    Encryption: C = P XOR K
+    Decryption: P = C XOR K   (because K XOR K = 0)
+
+Perfect secrecy (Shannon, 1949) holds only if the key is:
+    1. truly random,
+    2. at least as long as the message,
+    3. never reused,
+    4. kept secret.
+&quot;&quot;&quot;
+
+import secrets
+
+
+# ---------------------------------------------------------------
+# Core functions
+# ---------------------------------------------------------------
+def generate_key(length: int) -&gt; bytes:
+    &quot;&quot;&quot;Generate a cryptographically secure random key of `length` bytes.&quot;&quot;&quot;
+    return secrets.token_bytes(length)
+
+
+def xor_bytes(data: bytes, key: bytes) -&gt; bytes:
+    &quot;&quot;&quot;XOR two byte strings of equal length.&quot;&quot;&quot;
+    if len(data) != len(key):
+        raise ValueError(&quot;Key must be exactly as long as the message.&quot;)
+    return bytes(d ^ k for d, k in zip(data, key))
+
+
+def encrypt(plaintext: str):
+    &quot;&quot;&quot;Encrypt text. Returns (ciphertext_bytes, key_bytes).&quot;&quot;&quot;
+    data = plaintext.encode(&quot;utf-8&quot;)
+    key = generate_key(len(data))
+    return xor_bytes(data, key), key
+
+
+def decrypt(ciphertext: bytes, key: bytes) -&gt; str:
+    &quot;&quot;&quot;Decrypt ciphertext using the key.&quot;&quot;&quot;
+    return xor_bytes(ciphertext, key).decode(&quot;utf-8&quot;)
+
+
+# ---------------------------------------------------------------
+# Classic textbook version: letters A-Z with modulo-26 addition
+# ---------------------------------------------------------------
+def encrypt_letters(plaintext: str, key: str) -&gt; str:
+    &quot;&quot;&quot;Letter-based Vernam: C = (P + K) mod 26 (A=0 ... Z=25).&quot;&quot;&quot;
+    plaintext = &quot;&quot;.join(c for c in plaintext.upper() if c.isalpha())
+    key = key.upper()
+    if len(key) &lt; len(plaintext):
+        raise ValueError(&quot;Key must be at least as long as the message.&quot;)
+    return &quot;&quot;.join(
+        chr((ord(p) - 65 + ord(k) - 65) % 26 + 65)
+        for p, k in zip(plaintext, key)
+    )
+
+
+def decrypt_letters(ciphertext: str, key: str) -&gt; str:
+    return &quot;&quot;.join(
+        chr((ord(c) - ord(k)) % 26 + 65)
+        for c, k in zip(ciphertext.upper(), key.upper())
+    )
+
+
+# ---------------------------------------------------------------
+# Interactive menu
+# ---------------------------------------------------------------
+def encrypt_option():
+    message = input(&quot;\nEnter message to encrypt: &quot;)
+    if not message:
+        print(&quot;Message cannot be empty.&quot;)
+        return
+    ciphertext, key = encrypt(message)
+    print(f&quot;\nCiphertext (hex): {ciphertext.hex()}&quot;)
+    print(f&quot;Key (hex)       : {key.hex()}&quot;)
+    print(&quot;Keep the key secret and use it only once.&quot;)
+
+
+def decrypt_option():
+    cipher_hex = input(&quot;\nEnter ciphertext (hex): &quot;).strip()
+    key_hex = input(&quot;Enter key (hex): &quot;).strip()
+    try:
+        message = decrypt(bytes.fromhex(cipher_hex), bytes.fromhex(key_hex))
+        print(f&quot;\nDecrypted message: {message}&quot;)
+    except ValueError as err:
+        print(f&quot;\nError: {err}. Check the ciphertext and key.&quot;)
+
+
+def letters_option():
+    text = input(&quot;\nEnter message (letters only): &quot;)
+    key = input(&quot;Enter key (letters, at least as long as the message): &quot;)
+    try:
+        cipher = encrypt_letters(text, key)
+        print(f&quot;\nCiphertext: {cipher}&quot;)
+        print(f&quot;Decrypted : {decrypt_letters(cipher, key)}&quot;)
+    except ValueError as err:
+        print(f&quot;\nError: {err}&quot;)
+
+
+def main():
+    while True:
+        print(&quot;\n=== Vernam Cipher (One-Time Pad) ===&quot;)
+        print(&quot;1. Encrypt a message&quot;)
+        print(&quot;2. Decrypt a message&quot;)
+        print(&quot;3. Letter-based example (A-Z, mod 26)&quot;)
+        print(&quot;4. Exit&quot;)
+        choice = input(&quot;Choose an option (1-4) &quot;).strip()
+        if choice == &quot;1&quot;:
+            encrypt_option()
+        elif choice == &quot;2&quot;:
+            decrypt_option()
+        elif choice == &quot;3&quot;:
+            letters_option()
+        elif choice == &quot;4&quot;:
+            print()
+            print(&quot;Goodbye!&quot;)
+            break
+        else:
+            print(&quot;Invalid choice. Please enter 1-4.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<h3 style="margin-top:36px">Sample output</h3>
+<pre tabindex="0">$ python vernam_cipher.py
+Choose an option (1-4): 1
+Enter message to encrypt: Information Security
+Ciphertext (hex): b6720911499d71868b0246239899461c19939819
+Key (hex)       : ff1c6f7e3bf010f2e26d2803cbfc25696bfaec60
+
+Choose an option (1-4): 2
+Enter ciphertext (hex): b6720911499d71868b0246239899461c19939819
+Enter key (hex): ff1c6f7e3bf010f2e26d2803cbfc25696bfaec60
+Decrypted message: Information Security
+
+Choose an option (1-4): 3
+Enter message (letters only): HELLOWORLD
+Enter key (letters, at least as long as the message): XMCKLQWERT
+Ciphertext: EQNVZMKVCW
+Decrypted : HELLOWORLD
+
+</pre>
+<p class="hint" style="color:#9FB0C2">The key and ciphertext change on every run because the key is random.</p>
+</div></section>
+
+<section id="team"><div class="wrap narrow"><h2>Team</h2>
+<dl><dt>Muhammad Ahmed</dt><dd>Roll No. 25011598-124</dd><dt>Mahad Ali</dt><dd>Roll No. 25011598-140</dd></dl>
+<p>Course: Information Security. Cipher: Vernam (one-time pad).</p>
+<p class="hint">References: C. E. Shannon, "Communication Theory of Secrecy Systems", Bell System Technical Journal, 1949. G. S. Vernam, "Secret signaling system", U.S. patent, 1919.</p></div></section>
+<footer><div class="wrap">Vernam cipher project for educational purposes.</div></footer>
+<script src="main.js?v=4.0"></script></body></html>
